@@ -1,0 +1,9 @@
+venv/
+venv_asl/
+venv_name/
+__pycache__/
+*.pyc
+.env
+.DS_Store
+videos/
+ffmpeg-2025-12-24-git-abb1524138-essentials_build/

@@ -1,0 +1,25 @@
+              precision    recall  f1-score   support
+
+    accident       1.00      1.00      1.00         1
+        book       1.00      1.00      1.00         1
+     bowling       1.00      1.00      1.00         1
+       candy       0.67      1.00      0.80         2
+       chair       1.00      1.00      1.00         1
+      change       1.00      1.00      1.00         1
+        cold       1.00      1.00      1.00         1
+        cool       1.00      0.50      0.67         2
+      cousin       1.00      1.00      1.00         1
+       delay       1.00      1.00      1.00         1
+        help       1.00      1.00      1.00         1
+       pizza       1.00      1.00      1.00         1
+       shirt       1.00      1.00      1.00         1
+       short       1.00      1.00      1.00         1
+        tall       1.00      1.00      1.00         1
+thanksgiving       1.00      1.00      1.00         1
+        thin       1.00      1.00      1.00         2
+       trade       1.00      1.00      1.00         1
+         yes       1.00      1.00      1.00         1
+
+    accuracy                           0.95        22
+   macro avg       0.98      0.97      0.97        22
+weighted avg       0.97      0.95      0.95        22

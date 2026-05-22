@@ -1,0 +1,27 @@
+Weighted F1-Score: 0.9623
+
+              precision    recall  f1-score   support
+
+    accident       1.00      1.00      1.00        33
+        book       1.00      0.91      0.95        33
+     bowling       1.00      0.91      0.95        33
+       candy       0.91      0.83      0.87        36
+       chair       0.81      1.00      0.90        30
+      change       1.00      1.00      1.00        30
+        cold       0.91      1.00      0.95        30
+        cool       1.00      1.00      1.00        36
+      cousin       1.00      0.90      0.95        30
+       delay       1.00      0.97      0.98        30
+        help       1.00      0.97      0.98        30
+       pizza       0.94      0.97      0.95        30
+       shirt       1.00      1.00      1.00        33
+       short       0.90      0.90      0.90        30
+        tall       1.00      1.00      1.00        30
+thanksgiving       0.94      1.00      0.97        33
+        thin       1.00      0.95      0.97        39
+       trade       0.97      1.00      0.99        33
+         yes       0.94      1.00      0.97        30
+
+    accuracy                           0.96       609
+   macro avg       0.96      0.96      0.96       609
+weighted avg       0.96      0.96      0.96       609
