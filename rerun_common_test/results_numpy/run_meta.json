@@ -1,0 +1,6 @@
+{
+ "impl": "NumPy 2.4.6",
+ "python": "3.11.9",
+ "cpu": "Intel Core i7-14700HX",
+ "threads_latency": 1
+}

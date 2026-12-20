@@ -7,3 +7,21 @@ __pycache__/
 .DS_Store
 videos/
 ffmpeg-2025-12-24-git-abb1524138-essentials_build/
+
+# Training checkpoints (resume state, 50-250 MB each) and cached features (rebuilt by the scripts)
+ckpt_*.pkl
+features.npz
+*.zip
+
+# Raw Kaggle GISLR data: download it with kaggle_gislr/kget.py (Kaggle terms don't allow re-sharing)
+kaggle_gislr/train_landmark_files/
+kaggle_gislr/train_index.csv
+kaggle_gislr/sign_to_prediction_index_map.json
+kaggle_gislr/gislr19_530.npz
+kaggle_gislr/*.log
+
+# Paper drafts and reviewer replies stay private; only the figure scripts and figures are shared
+rerun_common_test/paper/*
+!rerun_common_test/paper/draw_figs.py
+!rerun_common_test/paper/crop_figs.py
+!rerun_common_test/paper/figs/

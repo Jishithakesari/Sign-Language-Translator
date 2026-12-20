@@ -1,0 +1,6 @@
+CNN f5 fine resumed after epoch 33
+CNN f5 fine ep 34: train 0.955 val 0.797/0.782 lr 5.0e-05 (56s)
+CNN f5 fine ep 35: train 0.921 val 0.772/0.784 lr 5.0e-05 (112s)
+CNN f5 fine ep 36: train 0.951 val 0.787/0.779 lr 5.0e-05 (166s)
+CNN f5 fine ep 37: train 0.944 val 0.788/0.783 lr 5.0e-05 (219s)
+CNN {'fold': 5, 'n_train': 4821, 'n_val': 849, 'n_test': 1410, 'n_pretrain': 92218, 'epochs_pre': 25, 'epochs_run': 37, 'best_epoch': 22, 'train_acc': 0.822, 'val_acc': 0.817432273262662, 'test_acc': 0.8141843971631205, 'test_f1_w': 0.8137259133892348, 'test_f1_macro': 0.8127709957020072, 'train_seconds': 343.54083347320557, 'use_tta': True, 'val_acc_plain': 0.7938751472320377, 'val_acc_tta': 0.817432273262662}

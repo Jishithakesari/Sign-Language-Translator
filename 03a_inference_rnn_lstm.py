@@ -17,12 +17,15 @@ except ImportError:
 # Matches your 97% accuracy project logic
 def build_model(output_units):
     model = keras.Sequential([
-        keras.layers.Input(shape=(30, 258)), 
-        keras.layers.LSTM(64, return_sequences=True, activation='relu'),
-        keras.layers.LSTM(128, return_sequences=True, activation='relu'),
-        keras.layers.LSTM(64, return_sequences=False, activation='relu'),
-        keras.layers.Dense(64, activation='relu'),
-        keras.layers.Dense(32, activation='relu'),
+        keras.layers.Input(shape=(30, 258)),
+        keras.layers.LSTM(128, return_sequences=True, activation='tanh'),
+        keras.layers.Dropout(0.5), 
+        keras.layers.LSTM(256, return_sequences=True, activation='tanh'),
+        keras.layers.Dropout(0.5),
+        keras.layers.LSTM(128, return_sequences=False, activation='tanh'),
+        keras.layers.BatchNormalization(),
+        keras.layers.Dense(128, activation='relu'),
+        keras.layers.Dropout(0.3),
         keras.layers.Dense(output_units, activation='softmax')
     ])
     return model

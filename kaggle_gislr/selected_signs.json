@@ -1,0 +1,31 @@
+{
+ "signs": [
+  "another",
+  "better",
+  "blue",
+  "book",
+  "boy",
+  "car",
+  "chair",
+  "doll",
+  "drop",
+  "eye",
+  "many",
+  "owl",
+  "pizza",
+  "potty",
+  "say",
+  "scissors",
+  "shirt",
+  "wait",
+  "yes"
+ ],
+ "shared_with_wlasl": [
+  "book",
+  "chair",
+  "pizza",
+  "shirt",
+  "yes"
+ ],
+ "rule": "5 shared + 14 random (seed 42)"
+}

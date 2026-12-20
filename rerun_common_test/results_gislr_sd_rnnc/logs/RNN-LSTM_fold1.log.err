@@ -1,0 +1,2 @@
+E:\ASL_Translation_App_WSASL\rerun_common_test\numpy_impl\nn.py:149: RuntimeWarning: overflow encountered in exp
+  return 1.0 / (1.0 + np.exp(-z))

@@ -1,0 +1,8 @@
+CNN-LSTM f4 fine resumed after epoch 27
+CNN-LSTM f4 fine ep 28: train 0.537 val 0.581/0.859 lr 5.0e-05 (61s)
+CNN-LSTM f4 fine ep 29: train 0.506 val 0.598/0.856 lr 5.0e-05 (122s)
+CNN-LSTM f4 fine ep 30: train 0.497 val 0.579/0.852 lr 2.5e-05 (181s)
+CNN-LSTM f4 fine ep 31: train 0.488 val 0.581/0.855 lr 2.5e-05 (238s)
+CNN-LSTM f4 fine ep 32: train 0.501 val 0.591/0.854 lr 2.5e-05 (300s)
+CNN-LSTM f4 fine ep 33: train 0.504 val 0.594/0.853 lr 2.5e-05 (371s)
+CNN-LSTM {'fold': 4, 'n_train': 4820, 'n_val': 849, 'n_test': 1411, 'n_pretrain': 92217, 'epochs_pre': 25, 'epochs_run': 33, 'best_epoch': 18, 'train_acc': 0.8845, 'val_acc': 0.8845700824499411, 'test_acc': 0.8582565556343019, 'test_f1_w': 0.858730485140429, 'test_f1_macro': 0.8570393624163889, 'train_seconds': 496.37041425704956, 'use_tta': True, 'val_acc_plain': 0.8621908127208481, 'val_acc_tta': 0.8845700824499411}
