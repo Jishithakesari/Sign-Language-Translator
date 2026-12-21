@@ -38,7 +38,10 @@ MAX_FRAMES = 64
 MIN_SIGN_FRAMES = 8      # shorter hand appearances are ignored
 END_AFTER_NO_HAND = 8    # frames without a hand that end a sign
 MAX_SIGN_FRAMES = 150    # a sign longer than this is classified anyway
-SURE = 0.40              # below this the top guess is shown as uncertain
+# Confidence levels, set on WLASL videos (161 of the 19 signs, 159 of other signs):
+SURE = 0.60              # at or above: shown in green and added to the sentence
+UNKNOWN = 0.35           # below: shown as probably not one of the 19 signs
+CAMERA_RETRIES = 50      # failed reads in a row (about 5 s) before giving up on the camera
 
 
 def holistic_to_array(res):
@@ -138,10 +141,16 @@ def draw_panel(img, status, result, sentence, model_name, hand_side):
     cv2.rectangle(img, (0, 0), (w, 92), (30, 30, 30), -1)
     if result:
         (sign, p0), rest = result[0], result[1:]
-        word = sign.upper() if p0 >= SURE else f"{sign.upper()}?"
-        cv2.putText(img, word, (14, 52), cv2.FONT_HERSHEY_SIMPLEX, 1.5, (80, 220, 120) if p0 >= SURE else (0, 200, 255), 3)
-        cv2.putText(img, f"{p0:.0%}", (14, 80), cv2.FONT_HERSHEY_SIMPLEX, 0.6, (220, 220, 220), 1)
-        x = 280
+        if p0 < UNKNOWN:
+            cv2.putText(img, "Not one of the 19 signs?", (14, 50), cv2.FONT_HERSHEY_SIMPLEX, 1.0, (120, 120, 255), 2)
+            cv2.putText(img, f"closest: {sign} {p0:.0%}", (14, 80), cv2.FONT_HERSHEY_SIMPLEX, 0.55, (200, 200, 200), 1)
+            rest = []
+        else:
+            word = sign.upper() if p0 >= SURE else f"{sign.upper()}?"
+            cv2.putText(img, word, (14, 52), cv2.FONT_HERSHEY_SIMPLEX, 1.5,
+                        (80, 220, 120) if p0 >= SURE else (0, 200, 255), 3)
+            cv2.putText(img, f"{p0:.0%}", (14, 80), cv2.FONT_HERSHEY_SIMPLEX, 0.6, (220, 220, 220), 1)
+        x = 420
         for s, p in rest:
             cv2.putText(img, f"{s} {p:.0%}", (x, 52), cv2.FONT_HERSHEY_SIMPLEX, 0.6, (180, 180, 180), 1)
             x += 170
@@ -163,13 +172,26 @@ def run_webcam(rec, model_name, camera, flip):
         sys.exit(f"Could not open camera {camera}. Try --camera 1, or close other apps using the camera.")
     cap.set(cv2.CAP_PROP_FRAME_WIDTH, 960); cap.set(cv2.CAP_PROP_FRAME_HEIGHT, 540)
     buf, no_hand, result, sentence, hand_side, t_last = [], 0, None, [], "-", 0.0
+    got_frame, failed = False, 0
     print(__doc__.split("\n\n")[-1])
     print("Signs:", ", ".join(rec.classes))
     with make_holistic() as hol:
         while True:
             ok, img = cap.read()
             if not ok:
-                break
+                failed += 1
+                if failed < CAMERA_RETRIES:  # cameras often drop a few frames, especially at start-up
+                    time.sleep(0.1)
+                    continue
+                cap.release()
+                cv2.destroyAllWindows()
+                if got_frame:
+                    sys.exit("The camera stopped sending images (unplugged, or taken by another app). "
+                             "Start the demo again.")
+                sys.exit(f"Camera {camera} opened but sent no images. Close other apps that use the camera "
+                         "(Teams, Zoom, the Camera app), check the camera privacy setting in Windows, "
+                         "or try --camera 1.")
+            got_frame, failed = True, 0
             if flip:
                 img = cv2.flip(img, 1)
             res = hol.process(cv2.cvtColor(img, cv2.COLOR_BGR2RGB))

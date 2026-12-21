@@ -46,7 +46,13 @@ python demo/webcam_demo.py
 
 The demo needs its own environment because it uses MediaPipe 0.10.21 (tested with Python 3.11). That version still includes the Holistic tracker used to build GISLR; MediaPipe 1.x no longer does.
 
-**How it works.** MediaPipe Holistic tracks the face, body and hands. While a hand is in view the frames are recorded; when the hands go down, the recording is converted into the same 66 landmarks and 221 features used in training, and the five fold models vote on the sign. The top guess and the next two are shown, and confident guesses are added to a sentence at the bottom.
+**How it works.** MediaPipe Holistic tracks the face, body and hands. While a hand is in view the frames are recorded; when the hands go down, the recording is converted into the same 66 landmarks and 221 features used in training, and the five fold models vote on the sign. The top guess and the next two are shown:
+
+- **Green word** (confidence 60% or more): added to the sentence at the bottom.
+- **Orange word with a question mark** (35-60%): shown but not added.
+- **"Not one of the 19 signs?"** (under 35%): the sign is probably outside the vocabulary.
+
+These levels were set on WLASL videos. At 60%, 80% of correct answers reach the sentence, while 77% of wrong guesses and 65% of signs outside the 19 are kept out. The model cannot reliably tell when a sign is outside its vocabulary, so some other signs will still be shown as one of the 19.
 
 | Option / key | Effect |
 |---|---|
@@ -56,7 +62,7 @@ The demo needs its own environment because it uses MediaPipe 0.10.21 (tested wit
 | `--video clip.mp4` | Classify a video file instead of the webcam |
 | SPACE / C / Q | Classify now / clear the sentence / quit |
 
-**Tips.** Sign with your face and upper body in view, start with your hands down, and lower them after each sign. The demo only knows the 19 signs listed above; anything else will be matched to the closest of them.
+**Tips.** Sign with your face and upper body in view, start with your hands down, and lower them after each sign. The demo only knows the 19 signs listed above.
 
 **Check on other signers and cameras.** Run end to end on 161 WLASL videos of 16 of the 19 signs (different people and cameras from the training data), the demo with the RNN-LSTM named the right sign first in 69.6% of videos and within its top three in 90.7% (chance: 5.3%).
 
