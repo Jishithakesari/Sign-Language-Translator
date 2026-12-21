@@ -71,3 +71,6 @@ rerun_common_test/paper/*
 /rerun_common_test/numpy_impl/launch_kd.ps1
 /rerun_common_test/numpy_impl/resume_v4.ps1
 /backup_npy/
+
+# Local environment for the webcam demo
+/.venv-demo/

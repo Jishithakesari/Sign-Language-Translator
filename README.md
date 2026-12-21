@@ -7,7 +7,7 @@ Code, trained models and results for the research paper **"Sign Language Transla
 
 ## Overview
 
-The system recognises isolated American Sign Language (ASL) signs from landmark sequences. MediaPipe tracks the hands, arms and lips in each frame, each sign becomes a fixed sequence of 30 frames, and a deep learning model maps the sequence to a word.
+The system recognises isolated American Sign Language (ASL) signs from landmark sequences, including live from a webcam. MediaPipe tracks the hands, arms and lips in each frame, each sign becomes a fixed sequence of 30 frames, and a deep learning model maps the sequence to a word.
 
 Three architectures are compared under the same data, preprocessing, folds and test recordings:
 
@@ -32,6 +32,33 @@ The data comes from GISLR (Google Isolated Sign Language Recognition): 19 signs,
 - CPU time is the median for one 30-frame sequence on one thread of an Intel Core i7-14700HX.
 
 The 19 signs are ANOTHER, BETTER, BLUE, BOOK, BOY, CAR, CHAIR, DOLL, DROP, EYE, MANY, OWL, PIZZA, POTTY, SAY, SCISSORS, SHIRT, WAIT and YES (5 shared with WLASL, 14 picked at random with seed 42). The list is in `kaggle_gislr/selected_signs.json`.
+
+## Live webcam demo
+
+`demo/webcam_demo.py` recognises the 19 signs live from a webcam using the trained models in this repository.
+
+```
+python -m venv .venv-demo
+.venv-demo\Scripts\activate            (Windows; on Linux / macOS: source .venv-demo/bin/activate)
+pip install -r demo/requirements.txt
+python demo/webcam_demo.py
+```
+
+The demo needs its own environment because it uses MediaPipe 0.10.21 (tested with Python 3.11). That version still includes the Holistic tracker used to build GISLR; MediaPipe 1.x no longer does.
+
+**How it works.** MediaPipe Holistic tracks the face, body and hands. While a hand is in view the frames are recorded; when the hands go down, the recording is converted into the same 66 landmarks and 221 features used in training, and the five fold models vote on the sign. The top guess and the next two are shown, and confident guesses are added to a sentence at the bottom.
+
+| Option / key | Effect |
+|---|---|
+| `--model CNN-LSTM` or `--model CNN` | Use another architecture (default `RNN-LSTM`) |
+| `--camera 1` | Use another camera |
+| `--flip` | Use if the hand shown at the bottom is the wrong side (some cameras send mirrored frames) |
+| `--video clip.mp4` | Classify a video file instead of the webcam |
+| SPACE / C / Q | Classify now / clear the sentence / quit |
+
+**Tips.** Sign with your face and upper body in view, start with your hands down, and lower them after each sign. The demo only knows the 19 signs listed above; anything else will be matched to the closest of them.
+
+**Check on other signers and cameras.** Run end to end on 161 WLASL videos of 16 of the 19 signs (different people and cameras from the training data), the demo with the RNN-LSTM named the right sign first in 69.6% of videos and within its top three in 90.7% (chance: 5.3%).
 
 ## Trained models
 
@@ -63,6 +90,7 @@ All folders are inside `rerun_common_test/`.
 | `numpy_impl/gradcheck.py` | Numerical gradient check of all three models |
 | `numpy_impl/launch_*.ps1`, `keepawake.py` | Start all five folds in the background on Windows and keep the PC awake while they train |
 | `paper/draw_figs.py`, `paper/figs/` | Paper figures |
+| `demo/webcam_demo.py` | Live webcam demo (see above) |
 
 ## Reproducing the results
 

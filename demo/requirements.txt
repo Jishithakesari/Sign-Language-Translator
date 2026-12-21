@@ -1,0 +1,4 @@
+# MediaPipe 0.10.21 still includes the Holistic tracker that was used to build GISLR (1.x removed it);
+# it needs NumPy 1.x and brings its own OpenCV (opencv-contrib-python).
+mediapipe==0.10.21
+numpy<2
