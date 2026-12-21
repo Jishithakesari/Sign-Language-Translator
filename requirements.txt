@@ -1,10 +1,2 @@
 numpy
-tensorflow
-mediapipe
-opencv-python
-scikit-learn
-pandas
-matplotlib
-seaborn
 pyarrow
-yt-dlp

@@ -45,6 +45,13 @@ def load(path):
     return np.load(raw, mmap_mode="r")
 
 
+def load_mw(mw):
+    """X and the non-empty frame index from the dataset folder; zipped or plain downloads both work."""
+    X = load(os.path.join(mw, "X.npy"))
+    nef_path = os.path.join(mw, "NEF.npy")
+    nef = np.load(nef_path) if os.path.exists(nef_path) else np.asarray(load(os.path.join(mw, "NON_EMPTY_FRAME_IDXS.npy")))
+    return X, nef
+
 def feats(x, idx):
     """x: (64, 66, 3) one recording, idx: (64,) frame indices (-1 = padding)."""
     n = max(int((idx >= 0).sum()), 1)
@@ -78,11 +85,10 @@ def main(mw, index_csv, map_json, sel_json, out):
     rows = list(csv.DictReader(open(index_csv)))
     smap = json.load(open(map_json))
     signs = json.load(open(sel_json))["signs"]
-    yall = np.load(os.path.join(mw, "y.npy"))
+    yall = np.asarray(load(os.path.join(mw, "y.npy")))
     ref = np.array([smap[r["sign"]] for r in rows])
     assert (ref == yall).all(), "row order differs from train.csv"
-    X = load(os.path.join(mw, "X.npy"))
-    nef = np.load(os.path.join(mw, "NEF.npy"))
+    X, nef = load_mw(mw)
     assert X.shape[0] == len(rows), X.shape
     sel = [i for i, r in enumerate(rows) if r["sign"] in signs]
     F = np.stack([feats(X[i], nef[i]) for i in sel])

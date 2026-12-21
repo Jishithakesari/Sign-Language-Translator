@@ -27,7 +27,7 @@ import numpy as np
 
 import nn
 
-MW = "C:/Users/jishi/gislr_mw"
+MW = os.environ.get("GISLR_MW", "C:/Users/jishi/gislr_mw")  # folder with X.npy and NON_EMPTY_FRAME_IDXS.npy
 KG = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "kaggle_gislr")
 T = 30
 SEED = 42
@@ -42,8 +42,8 @@ def load_meta():
     part = np.array([int(r["participant_id"]) for r in rows])
     y250 = np.array([smap[r["sign"]] for r in rows])
     y19 = np.array([signs19.index(r["sign"]) if r["sign"] in signs19 else -1 for r in rows])
-    X = np.load(os.path.join(MW, "X.npy.raw.npy"), mmap_mode="r")
-    nef = np.load(os.path.join(MW, "NEF.npy"))
+    import prep_mw
+    X, nef = prep_mw.load_mw(MW)
     nvalid = np.maximum((nef >= 0).sum(1), 1)
     return X, nvalid, part, y250, y19, signs19
 

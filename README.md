@@ -7,17 +7,19 @@ Code, trained models and results for the research paper **"Sign Language Transla
 
 ## Overview
 
-The system recognises isolated American Sign Language (ASL) signs from a webcam in real time. MediaPipe Holistic tracks the face, body and hands in every frame, giving 1,662 landmark values per frame. A sign is represented as a 30-frame sequence of these landmarks, and a deep learning model maps the sequence to a word.
+The system recognises isolated American Sign Language (ASL) signs from landmark sequences. MediaPipe tracks the hands, arms and lips in each frame, each sign becomes a fixed sequence of 30 frames, and a deep learning model maps the sequence to a word.
 
 Three architectures are compared under the same data, preprocessing, folds and test recordings:
 
 1. **CNN:** convolution layers on each frame, averaged over the 30 frames. Fast, but weak at modelling motion over time.
-2. **RNN-LSTM:** stacked LSTM layers that model how the landmarks move over time.
-3. **CNN-LSTM:** convolution layers for per-frame features, followed by LSTM layers for time.
+2. **RNN-LSTM:** three stacked LSTM layers that model how the landmarks move over time.
+3. **CNN-LSTM:** convolution layers on each frame, followed by two LSTM layers.
+
+All three are written from scratch in NumPy (`rerun_common_test/numpy_impl/nn.py`), and `gradcheck.py` checks their gradients numerically.
 
 ## Results
 
-The models are evaluated on the [Kaggle GISLR dataset](https://www.kaggle.com/competitions/asl-signs) (Google Isolated Sign Language Recognition): 19 signs, 7,080 smartphone recordings by 21 signers. Each network is first pre-trained on all 250 GISLR signs using training recordings only, then fine-tuned on the 19 signs. Scores are the mean over 5 stratified folds, each fold tested on recordings the model never saw.
+The data comes from GISLR (Google Isolated Sign Language Recognition): 19 signs, 7,080 smartphone recordings by 21 signers. Each network is first pre-trained on all 250 GISLR signs using training recordings only, then fine-tuned on the 19 signs. Scores are the mean over 5 stratified folds, each fold tested on recordings the model never saw.
 
 | Model | Test accuracy | Weighted F1 | Parameters | CPU time per sequence |
 |---|---|---|---|---|
@@ -29,43 +31,40 @@ The models are evaluated on the [Kaggle GISLR dataset](https://www.kaggle.com/co
 - With the test signers kept entirely out of training (signer-independent folds), the RNN-LSTM still reaches **82.3%**. Most of the remaining error comes from differences between signers.
 - CPU time is the median for one 30-frame sequence on one thread of an Intel Core i7-14700HX.
 
-The 19 signs are ANOTHER, BETTER, BLUE, BOOK, BOY, CAR, CHAIR, DOLL, DROP, EYE, MANY, OWL, PIZZA, POTTY, SAY, SCISSORS, SHIRT, WAIT and YES. Five of them also appear in the WLASL data used for the first version of the project; the other 14 were picked at random (seed 42). The list is in `kaggle_gislr/selected_signs.json`.
+The 19 signs are ANOTHER, BETTER, BLUE, BOOK, BOY, CAR, CHAIR, DOLL, DROP, EYE, MANY, OWL, PIZZA, POTTY, SAY, SCISSORS, SHIRT, WAIT and YES (5 shared with WLASL, 14 picked at random with seed 42). The list is in `kaggle_gislr/selected_signs.json`.
 
-## Repository structure
+## Trained models
 
-### Live webcam app (TensorFlow, WLASL data)
+Each model has one trained network per fold, saved as NumPy archives that hold the weights and the feature scaling (`mu`, `sd`). For some folds the CNN and CNN-LSTM test scores average the predictions over several augmented copies of each recording (test-time augmentation); this was switched on only where it improved validation accuracy, and each fold's `fold_*.json` records it as `use_tta`.
+
+| Folder | Contents |
+|---|---|
+| `results_gislr_sd/` | **The final models:** `weights_CNN_fold1-5.npz`, `weights_CNN-LSTM_fold1-5.npz`, `weights_RNN-LSTM_fold1-5.npz`, plus the pre-trained networks (`pre_*.npz`), the folds (`folds.json`), per-fold scores and training logs |
+| `results_gislr_sd_v4`, `_v4b`, `_v4c`, `_rnnb`, `_rnnc` | The five other RNN-LSTMs in the six-network ensemble (`_v4*` add velocity features, 362 values per frame) |
+| `results_gislr_v3/` | RNN-LSTM with signer-independent folds (the 82.3% result) |
+| `results_paper_gislr/`, `results_paper_ens8/` | The numbers reported in the paper, with confusion matrices |
+| `results_paper_ens/` | Earlier ensemble scores that `ens_all.py` reads when building the six-network ensemble |
+
+All folders are inside `rerun_common_test/`.
+
+## Code
 
 | File | Purpose |
 |---|---|
-| `01_extract_landmarks.py` | Extracts and normalises MediaPipe landmarks from the videos |
-| `01b_augment_data.py` | Augments the landmark sequences |
-| `02a_train_rnn_lstm.py`, `02b_train_cnn_lstm.py` | Train the RNN-LSTM and CNN-LSTM |
-| `03a_inference_rnn_lstm.py`, `03b_inference_cnn_lstm.py` | Real-time webcam translation |
-| `04a_metrics_rnn_lstm.py`, `04b_metrics_cnn_lstm.py` | Reports, confusion matrices and per-class recall |
-| `action_model.h5`, `cnn_lstm_model.h5`, `actions.npy` | Trained models and their sign list |
-| `asl_data_v2/` | Extracted landmark sequences |
-| `video_downloader.py`, `WLASL_v0.3.json` | Download the WLASL videos |
-
-### Experiments for the paper (`rerun_common_test/`, GISLR data)
-
-| Path | Purpose |
-|---|---|
-| `numpy_impl/nn.py` | The three architectures and their training, written in NumPy |
-| `numpy_impl/features2.py`, `select_features2.py` | Landmark features and feature selection |
-| `numpy_impl/prep_mw.py` | Builds the folds (`folds.json`) |
-| `numpy_impl/train2.py` | Pre-training, fine-tuning and testing for one model and one fold |
-| `numpy_impl/run_gislr.py` | Merges the folds of a run into one result |
-| `numpy_impl/ens_all.py`, `ens_rnn.py` | Ensembles of several trained networks |
-| `numpy_impl/latency.py` | CPU time per sequence |
-| `numpy_impl/launch_*.ps1` | Start all five folds of a run in the background (Windows) |
-| `results_paper_gislr/`, `results_paper_ens8/` | The final numbers reported in the paper |
-| `results_gislr_*/` | Every training run: trained weights (`weights_*.npz` after fine-tuning, `pre_*.npz` after pre-training), per-fold scores, confusion matrices and logs |
+| `kaggle_gislr/kget.py` | Downloads competition files from Kaggle, e.g. `python kget.py train.csv sign_to_prediction_index_map.json` |
+| `kaggle_gislr/kds.py` | Lists and downloads files of a Kaggle dataset |
+| `kaggle_gislr/prepare_gislr.py` | Picks the 19 signs (`selected_signs.json`) |
+| `numpy_impl/nn.py` | The three architectures, layers and Adam optimiser |
+| `numpy_impl/features2.py`, `prep_mw.py` | Landmark features (221 values per frame) and signer-independent folds |
+| `numpy_impl/train2.py` | Pre-training, fine-tuning and testing for one model on one fold |
+| `numpy_impl/run_gislr.py` | Merges the five folds of a run into one result |
+| `numpy_impl/ens_all.py` | Builds the six-network RNN-LSTM ensemble |
+| `numpy_impl/latency.py` | Measures CPU time per sequence |
+| `numpy_impl/gradcheck.py` | Numerical gradient check of all three models |
+| `numpy_impl/launch_*.ps1`, `keepawake.py` | Start all five folds in the background on Windows and keep the PC awake while they train |
 | `paper/draw_figs.py`, `paper/figs/` | Paper figures |
-| `colab/ASL_rerun.ipynb` | Notebook for running the experiments on Google Colab |
 
-Training checkpoints (`ckpt_*.pkl`) and cached features (`features.npz`) are not included because of their size. The scripts recreate them.
-
-## Getting started
+## Reproducing the results
 
 ### 1. Install
 
@@ -73,36 +72,34 @@ Training checkpoints (`ckpt_*.pkl`) and cached features (`features.npz`) are not
 pip install -r requirements.txt
 ```
 
-### 2. Live webcam translation
+### 2. Get the data
 
-```
-python 03a_inference_rnn_lstm.py
-```
+The data is not included in this repository. You need a Kaggle account with your API key in `~/.kaggle/kaggle.json`, and you must accept the rules of the [ASL Signs competition](https://www.kaggle.com/competitions/asl-signs).
 
-To retrain on your own recordings, run `01_extract_landmarks.py`, then `02a_train_rnn_lstm.py` or `02b_train_cnn_lstm.py`, then `04a`/`04b` for the metrics.
-
-### 3. Reproduce the paper results
-
-The GISLR data is not included, because Kaggle's competition rules do not allow it to be shared. To get it:
-
-1. Join the competition at https://www.kaggle.com/competitions/asl-signs and accept its rules.
-2. Put your Kaggle API key in `~/.kaggle/kaggle.json`.
-3. Download the data, then select the 19 signs:
+1. From the public dataset [markwijkhuizen/gislr-dataset-public](https://www.kaggle.com/datasets/markwijkhuizen/gislr-dataset-public), download `X.npy` and `NON_EMPTY_FRAME_IDXS.npy` into one folder (from the dataset page, or with `kaggle_gislr/kds.py`). Point the code to that folder:
    ```
-   python kaggle_gislr/kget.py train.csv <landmark files...>
-   python kaggle_gislr/prepare_gislr.py <raw_dir> kaggle_gislr/gislr19_530.npz
+   set GISLR_MW=C:\path\to\gislr_mw        (Windows)
+   export GISLR_MW=/path/to/gislr_mw       (Linux / macOS)
    ```
+2. From the competition, download `train.csv` and `sign_to_prediction_index_map.json` with `kaggle_gislr/kget.py`. Save them in `kaggle_gislr/`, renaming `train.csv` to `train_index.csv`.
 
-Then train one model on one fold, and merge the folds when all five are done:
+### 3. Train
+
+Each model is trained one fold at a time, using the folds saved in `results_gislr_sd/folds.json`:
 
 ```
 cd rerun_common_test/numpy_impl
-FOLD=1 PRE_EPOCHS=25 python train2.py train ../results_gislr_sd RNN-LSTM
-python run_gislr.py merge ../results_gislr_sd RNN-LSTM
+mkdir ../my_run
+cp ../results_gislr_sd/folds.json ../my_run/
+FOLD=1 PRE=1 AUG=1 PRE_EPOCHS=25 python train2.py train ../my_run RNN-LSTM
+...repeat for FOLD=2 to 5...
+python run_gislr.py merge ../my_run RNN-LSTM
 ```
 
-The model can be `CNN`, `RNN-LSTM` or `CNN-LSTM`. On Windows, `launch_all.ps1` starts every fold in the background. Each fold takes several hours on a CPU.
+Use `CNN`, `RNN-LSTM` or `CNN-LSTM` as the model name. Each fold takes several hours on a CPU. On Windows, the `launch_*.ps1` scripts start all five folds in the background; edit the folder paths at the top of each script first.
+
+To rebuild the six-network ensemble from the trained runs: `ENS8=1 python ens_all.py`.
 
 ## License
 
-This project is licensed under the [MIT License](LICENSE). The GISLR data is subject to Kaggle's competition rules.
+This project is licensed under the [MIT License](LICENSE). The GISLR data is subject to Kaggle's terms.
